@@ -7,11 +7,11 @@ public class PortalDrawer : MonoBehaviour
     [Header("Portal Materials")]
     [Tooltip("متریال UnderlayHole پیکو را اینجا بیندازید")]
     [SerializeField] private Material underlayHoleMaterial;
-    [Tooltip("اختیاری: اگر خالی بماند، خودکار یک رنگ آبی نیمه‌شفاف برای حالت کشیدن ساخته می‌شود")]
+    [Tooltip("اختیاری: اگر خالی بماند، خودکار یک رنگ آبی نیمه‌شفاف ساخته می‌شود")]
     [SerializeField] private Material previewMaterial;
 
     [Header("Drawing Settings")]
-    [SerializeField] private LayerMask wallLayer = ~0;
+    [SerializeField] private LayerMask interactLayer = ~0;
     [SerializeField] private float maxRayDistance = 12f;
     [SerializeField] private float surfaceOffset = 0.008f;
     [SerializeField] private float minPortalSize = 0.08f;
@@ -21,6 +21,7 @@ public class PortalDrawer : MonoBehaviour
     [SerializeField] private float cursorSize = 0.035f;
     [SerializeField] private Color idleColor = new Color(0.2f, 0.85f, 1f, 0.9f);
     [SerializeField] private Color drawingColor = new Color(0.2f, 1f, 0.5f, 1f);
+    [SerializeField] private Color uiHoverColor = Color.white;
 
     [Header("Controller Input")]
     [Tooltip("XRI RightHand Interaction / Activate را انتخاب کنید")]
@@ -28,10 +29,13 @@ public class PortalDrawer : MonoBehaviour
 
     private LineRenderer laserLine;
     private GameObject cursorDot;
+    private GameObject portalsContainer;
     private Material runtimePreviewMat;
     private Material runtimeCursorMat;
     private Material runtimeLaserMat;
 
+    private VRMenuButton hoveredButton;
+    private bool isDrawingEnabled = true;
     private bool isDrawing;
     private bool wasTriggerPressed;
     private int portalCount;
@@ -50,6 +54,8 @@ public class PortalDrawer : MonoBehaviour
         SetupLaser();
         SetupCursor();
 
+        portalsContainer = new GameObject("DrawnPortals");
+
         if (previewMaterial == null)
         {
             runtimePreviewMat = CreateSafeMaterial(new Color(0f, 0.8f, 1f, 0.45f));
@@ -66,9 +72,25 @@ public class PortalDrawer : MonoBehaviour
     private void OnDestroy()
     {
         if (cursorDot != null) Destroy(cursorDot);
+        if (portalsContainer != null) Destroy(portalsContainer);
         if (runtimePreviewMat != null) Destroy(runtimePreviewMat);
         if (runtimeCursorMat != null) Destroy(runtimeCursorMat);
         if (runtimeLaserMat != null) Destroy(runtimeLaserMat);
+    }
+
+    public void SetDrawingEnabled(bool enabled)
+    {
+        isDrawingEnabled = enabled;
+        if (!enabled && isDrawing)
+        {
+            CancelDrawing();
+        }
+    }
+
+    public void SetPortalsVisible(bool visible)
+    {
+        if (portalsContainer != null)
+            portalsContainer.SetActive(visible);
     }
 
     private void SetupLaser()
@@ -114,42 +136,74 @@ public class PortalDrawer : MonoBehaviour
         laserLine.endColor = c;
     }
 
+    private void UpdateHoveredButton(VRMenuButton newButton)
+    {
+        if (hoveredButton == newButton) return;
+
+        if (hoveredButton != null)
+            hoveredButton.SetHover(false);
+
+        hoveredButton = newButton;
+
+        if (hoveredButton != null)
+        {
+            hoveredButton.SetHover(true);
+            SetLaserColor(uiHoverColor);
+        }
+        else if (!isDrawing)
+        {
+            SetLaserColor(idleColor);
+        }
+    }
+
     private void Update()
     {
         bool isPressed = triggerAction != null && triggerAction.action != null && triggerAction.action.IsPressed();
+        bool triggerDown = isPressed && !wasTriggerPressed;
         Ray ray = new Ray(transform.position, transform.forward);
 
         laserLine.SetPosition(0, ray.origin);
 
         if (!isDrawing)
         {
-            if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, wallLayer))
+            if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, interactLayer))
             {
                 laserLine.SetPosition(1, hit.point);
                 cursorDot.SetActive(true);
                 cursorDot.transform.position = hit.point + hit.normal * 0.005f;
 
-                if (isPressed && !wasTriggerPressed)
+                // اولویت ۱: بررسی برخورد با دکمه‌های منو
+                if (hit.collider.TryGetComponent(out VRMenuButton menuButton))
                 {
-                    StartDrawing(hit);
+                    UpdateHoveredButton(menuButton);
+                    if (triggerDown)
+                    {
+                        menuButton.Click();
+                    }
+                }
+                // اولویت ۲: کشیدن پورتال روی دیوار در حالت اتاق VR
+                else
+                {
+                    UpdateHoveredButton(null);
+                    if (isDrawingEnabled && triggerDown)
+                    {
+                        StartDrawing(hit);
+                    }
                 }
             }
             else
             {
+                UpdateHoveredButton(null);
                 laserLine.SetPosition(1, ray.origin + ray.direction * maxRayDistance);
                 cursorDot.SetActive(false);
             }
         }
         else
         {
-            if (isPressed)
-            {
+            if (isPressed && isDrawingEnabled)
                 UpdateDrawing(ray);
-            }
             else
-            {
                 FinishDrawing();
-            }
         }
 
         wasTriggerPressed = isPressed;
@@ -157,13 +211,13 @@ public class PortalDrawer : MonoBehaviour
 
     private void StartDrawing(RaycastHit hit)
     {
+        UpdateHoveredButton(null);
         isDrawing = true;
         targetWallCollider = hit.collider;
         startPoint = hit.point;
         wallNormal = hit.normal.normalized;
         wallPlane = new Plane(wallNormal, startPoint);
 
-        // ساخت محورهای افقی و عمودی منطبق بر صفحه همان دیوار
         if (Mathf.Abs(Vector3.Dot(wallNormal, Vector3.up)) < 0.95f)
         {
             wallUp = Vector3.up;
@@ -175,9 +229,9 @@ public class PortalDrawer : MonoBehaviour
         }
         wallRight = Vector3.Cross(wallUp, wallNormal).normalized;
 
-        // ساخت چهارضلعی پیش‌نمایش
         currentPortal = GameObject.CreatePrimitive(PrimitiveType.Quad);
         currentPortal.name = $"Portal_{portalCount + 1}";
+        currentPortal.transform.SetParent(portalsContainer.transform, true);
         Destroy(currentPortal.GetComponent<Collider>());
 
         currentPortalRenderer = currentPortal.GetComponent<MeshRenderer>();
@@ -195,13 +249,11 @@ public class PortalDrawer : MonoBehaviour
         Vector3 currentPoint = startPoint;
         bool hasPoint = false;
 
-        // اول بررسی برخورد مستقیم با همان دیوار
-        if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, wallLayer) && hit.collider == targetWallCollider)
+        if (Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, interactLayer) && hit.collider == targetWallCollider)
         {
             currentPoint = hit.point;
             hasPoint = true;
         }
-        // اگر لیزر کمی از لبه دیوار رد شد، روی صفحه دیوار تصویر و به محدوده دیوار محدود می‌شود
         else if (wallPlane.Raycast(ray, out float enter) && enter > 0f && enter <= maxRayDistance)
         {
             Vector3 planePoint = ray.GetPoint(enter);
@@ -218,7 +270,6 @@ public class PortalDrawer : MonoBehaviour
         Vector3 delta = currentPoint - startPoint;
         float width = Mathf.Abs(Vector3.Dot(delta, wallRight));
         float height = Mathf.Abs(Vector3.Dot(delta, wallUp));
-
         Vector3 center = (startPoint + currentPoint) * 0.5f + wallNormal * GetNextOffset();
 
         currentPortal.transform.position = center;
@@ -235,16 +286,26 @@ public class PortalDrawer : MonoBehaviour
         Vector3 scale = currentPortal.transform.localScale;
         if (scale.x < minPortalSize || scale.y < minPortalSize)
         {
-            // اگر کاربر فقط یک کلیک لحظه‌ای کرده و مستطیلی نکشیده، حذف شود
             Destroy(currentPortal);
         }
         else
         {
             if (underlayHoleMaterial != null)
                 currentPortalRenderer.sharedMaterial = underlayHoleMaterial;
-
             portalCount++;
         }
+
+        currentPortal = null;
+        currentPortalRenderer = null;
+        targetWallCollider = null;
+    }
+
+    private void CancelDrawing()
+    {
+        isDrawing = false;
+        SetLaserColor(idleColor);
+        if (currentPortal != null)
+            Destroy(currentPortal);
 
         currentPortal = null;
         currentPortalRenderer = null;
