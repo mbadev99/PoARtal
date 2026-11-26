@@ -1,0 +1,5 @@
+D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/.utmp/RelWithDebInfo/125w6449/arm64-v8a/CMakeFiles/edit_cache.dir
+D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/.utmp/RelWithDebInfo/125w6449/arm64-v8a/CMakeFiles/rebuild_cache.dir
+D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/.utmp/RelWithDebInfo/125w6449/arm64-v8a/GameActivity/CMakeFiles/game.dir
+D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/.utmp/RelWithDebInfo/125w6449/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/.utmp/RelWithDebInfo/125w6449/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir

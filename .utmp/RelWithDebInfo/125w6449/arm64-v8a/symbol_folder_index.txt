@@ -1,0 +1,1 @@
+D:\Master\Semester 5\Mixed reality\PoArtal\Unity project\Simples passthrough implementation\Simple passthrough project\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\build\intermediates\cxx\RelWithDebInfo\125w6449\obj\arm64-v8a

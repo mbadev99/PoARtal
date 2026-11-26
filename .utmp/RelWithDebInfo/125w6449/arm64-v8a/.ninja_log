@@ -1,0 +1,19 @@
+# ninja log v5
+103	7331	8161941160480516	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	a5ab0ac4fba71bd
+145	7489	8161941161240539	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	d0ca23484909577
+199	8313	8161941170971171	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	c15c880cf954567e
+81	7546	8161941162865573	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d093f6e7a86d7254
+1	7914	8161941165222827	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	4f582997b4f6bcc3
+172	7578	8161941163383516	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	1a0cae9b08af6535
+8891	9374	8161941181563351	D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/125w6449/obj/arm64-v8a/libgame.so	b0a448797f027a6c
+125	8563	8161941173489730	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	dc7f9bf770135bab
+58	8889	8161941176644600	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	ecc8977cb0ddf123
+67	3472	8161950307271449	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	d0ca23484909577
+85	3516	8161950307580152	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	d093f6e7a86d7254
+250	3792	8161950309922667	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	a5ab0ac4fba71bd
+272	3941	8161950311677743	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	1a0cae9b08af6535
+107	4085	8161950312675636	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	4f582997b4f6bcc3
+140	4256	8161950315006983	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	c15c880cf954567e
+214	4847	8161950321182277	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	dc7f9bf770135bab
+33	5109	8161950323817804	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	ecc8977cb0ddf123
+5110	5477	8161950327525480	D:/Master/Semester 5/Mixed reality/PoArtal/Unity project/Simples passthrough implementation/Simple passthrough project/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/125w6449/obj/arm64-v8a/libgame.so	b0a448797f027a6c

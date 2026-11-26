@@ -1,0 +1,2 @@
+D:\Master\Semester 5\Mixed reality\PoArtal\Unity project\Simples passthrough implementation\Simple passthrough project\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
+D:\Master\Semester 5\Mixed reality\PoArtal\Unity project\Simples passthrough implementation\Simple passthrough project\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt
